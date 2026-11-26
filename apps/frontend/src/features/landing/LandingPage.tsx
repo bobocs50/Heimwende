@@ -60,7 +60,7 @@ export default function LandingPage({ onStart }: LandingPageProps) {
           <div className="landing-media" aria-label="Energy plan preview">
             <div className="landing-image-frame">
               <img
-                src="/pic.avif"
+                src={`${import.meta.env.BASE_URL}pic.avif`}
                 alt="House with solar panels, an electric car, and homeowners outside"
                 className="landing-img"
                 draggable={false}

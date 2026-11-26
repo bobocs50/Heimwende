@@ -26,6 +26,7 @@ import OfferResultPage from "@/features/offer/OfferResultPage";
 import { demoOfferRecommendation } from "@/features/offer/demoOfferRecommendation";
 import type { LatLng } from "@/features/roof/useMapboxDraw";
 import { postRecommendStream } from "@/lib/api";
+import { DEMO } from "@/lib/demo";
 import type { Household, Recommendation, Tier } from "@/lib/types";
 
 // Tier selector entries, ordered low → middle → high (matches Recommendation.tiers).
@@ -285,6 +286,10 @@ export default function IntakeScreen({ onComplete }: IntakeScreenProps) {
       makeEvent("Location", `${h.address.street} ${h.address.house_no}, ${h.plz}`, "ok"),
       makeEvent("Roof model", `${ROOF_LABEL[p.roofType]} · ${p.pitchDeg}° pitch`, "ok"),
     ]);
+    if (DEMO) {
+      void simulateRecommendStream(demoOfferRecommendation, enqueuePipelineEvent);
+      return;
+    }
     postRecommendStream(h, enqueuePipelineEvent).catch(() => {
       setEvents((prev) => [
         ...prev,

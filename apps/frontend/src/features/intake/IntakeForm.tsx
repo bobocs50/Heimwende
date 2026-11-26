@@ -18,6 +18,7 @@ import { type FieldErrors, type UseFormRegister, useForm } from "react-hook-form
 import type { Household } from "@/lib/types";
 import { type AddressSuggestion, geocodeAddress } from "@/lib/mapbox-geocode";
 import { zodResolver } from "@/lib/zod-resolver";
+import { DEMO } from "@/lib/demo";
 import {
   type HouseholdFormInput,
   type HouseholdFormOutput,
@@ -250,6 +251,7 @@ export default function IntakeForm({ onAddressPick, onComplete }: IntakeFormProp
   // Debounced geocode on street input. Skips the fetch triggered by our own
   // setValue after a selection (justSelectedRef).
   useEffect(() => {
+    if (DEMO) return;
     if (justSelectedRef.current) {
       justSelectedRef.current = false;
       return;
@@ -365,6 +367,13 @@ export default function IntakeForm({ onAddressPick, onComplete }: IntakeFormProp
 
   const showHouse = async () => {
     const data = getValues();
+    if (DEMO) {
+      onAddressPick?.(DEFAULT_HOUSE_COORDS.lat, DEFAULT_HOUSE_COORDS.lon);
+      setSavedCity(data.address.city);
+      const demoParsed = householdSchema.safeParse(data);
+      if (demoParsed.success) onComplete(demoParsed.data as Household);
+      return;
+    }
     const fullAddress = `${data.address.street} ${data.address.house_no}, ${data.plz} ${data.address.city}`;
     const [match] = await geocodeAddress(fullAddress);
     if (match) {
@@ -406,6 +415,7 @@ export default function IntakeForm({ onAddressPick, onComplete }: IntakeFormProp
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
+        <fieldset disabled={DEMO} className="m-0 min-w-0 border-0 p-0">
         <div className="grid gap-4 px-7 py-6">
           {/* Address — street field is the Mapbox autocomplete */}
           <div className="grid grid-cols-[1fr_88px] gap-3">
@@ -638,10 +648,12 @@ export default function IntakeForm({ onAddressPick, onComplete }: IntakeFormProp
           )}
         </div>
         </div>
+        </fieldset>
 
         {/* Existing equipment — collapsible optional section */}
         <ExistingEquipment register={register} errors={errors} />
 
+        {DEMO ? null : (
         <DocumentImporter
           extraction={extraction}
           dragActive={importDragActive}
@@ -654,6 +666,7 @@ export default function IntakeForm({ onAddressPick, onComplete }: IntakeFormProp
           onDragLeave={onImportDragLeave}
           onDrop={onImportDrop}
         />
+        )}
       </div>
 
       <div className="shrink-0 border-t border-border px-7 py-5">
@@ -661,7 +674,9 @@ export default function IntakeForm({ onAddressPick, onComplete }: IntakeFormProp
         {savedCity ? (
           <p className="text-[12px] font-medium text-success">Details saved · {savedCity} ✓</p>
         ) : (
-          <p className="text-[12px] text-text-3">All fields are required.</p>
+          <p className="text-[12px] text-text-3">
+            {DEMO ? "Demo: fixed example house, cached result." : "All fields are required."}
+          </p>
         )}
         <button
           type="button"
@@ -848,6 +863,7 @@ function ExistingEquipment({
         className="overflow-hidden transition-[max-height,opacity] duration-300 ease-out-strong motion-reduce:transition-none"
         style={{ maxHeight: open ? "600px" : "0px", opacity: open ? 1 : 0 }}
       >
+        <fieldset disabled={DEMO} className="m-0 min-w-0 border-0 p-0">
         <div className="grid gap-4 px-7 pb-6 pt-1">
           {/* Solar + battery */}
           <div className="grid grid-cols-2 gap-3">
@@ -937,6 +953,7 @@ function ExistingEquipment({
             />
           </div>
         </div>
+        </fieldset>
       </div>
     </div>
   );

@@ -27,6 +27,7 @@ import {
 } from "@/features/activity/pipeline";
 import HeimwendeMark from "@/components/HeimwendeMark";
 import { postReport } from "@/lib/api";
+import { DEMO } from "@/lib/demo";
 
 /* A real letter wants a real date. Formatted once per render — this is prose
    chrome, never a figure the math depends on. */
@@ -334,7 +335,7 @@ export default function OfferResultPage({
       // Fetch LLM-generated narrative sections; fall back to empty array if backend is unreachable
       let sections: import("@/lib/api").ReportSection[] = [];
       try {
-        sections = await postReport(rec, address);
+        if (!DEMO) sections = await postReport(rec, address);
       } catch {
         // Backend unavailable (demo/offline mode) — PDF still generates with stub layout
       }
